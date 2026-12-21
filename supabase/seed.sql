@@ -5,7 +5,7 @@ insert into public.categories (name, slug, description) values
 ('Bangles','bangles','Demo bangle category')
 on conflict (slug) do nothing;
 
-insert into public.products (name, slug, description, price, category_id, availability_status, is_featured, is_new_arrival)
-select 'Demo Temple Necklace','demo-temple-necklace','Demo product for development only.',1499,id,'available',true,true
+insert into public.products (name, slug, description, category_id, availability_status, is_featured, is_new_arrival)
+select 'Demo Temple Necklace','demo-temple-necklace','Demo product for development only.',id,'available',true,true
 from public.categories where slug='necklaces'
 on conflict (slug) do nothing;

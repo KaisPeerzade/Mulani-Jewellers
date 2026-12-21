@@ -15,7 +15,6 @@ create table public.products (
   name text not null check (char_length(trim(name)) between 2 and 160),
   slug text not null unique check (slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'),
   description text not null default '',
-  price numeric(12,2) not null check (price > 0),
   category_id uuid not null references public.categories(id) on delete restrict,
   availability_status text not null default 'available' check (availability_status in ('available','out_of_stock')),
   is_featured boolean not null default false,
@@ -39,7 +38,8 @@ create table public.site_settings (
   id boolean primary key default true check (id),
   business_name text not null default 'Mulani Jewellers',
   business_address text not null default 'Kondhwa Khurd, Pune, Maharashtra, India',
-  whatsapp_number text not null default '',
+  business_description text not null default 'Premium 1-gram gold-coated jewellery for everyday and occasion wear.',
+  whatsapp_number text not null default '917972278152',
   instagram_url text not null default '',
   logo_url text,
   updated_at timestamptz not null default now()
@@ -91,6 +91,34 @@ create policy "Administrators manage settings" on public.site_settings for all t
 create policy "Administrators read own authorization" on public.administrators for select to authenticated using (user_id = auth.uid());
 
 insert into public.site_settings (id) values (true) on conflict (id) do nothing;
+
+create or replace function public.reorder_product_images(p_product_id uuid, p_image_ids uuid[])
+returns void
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  position_index integer;
+begin
+  if not public.is_administrator() then
+    raise exception 'administrator access required';
+  end if;
+
+  update public.product_images
+  set display_order = display_order + 1000
+  where product_id = p_product_id;
+
+  for position_index in 1..coalesce(array_length(p_image_ids, 1), 0) loop
+    update public.product_images
+    set display_order = position_index - 1
+    where product_id = p_product_id and id = p_image_ids[position_index];
+  end loop;
+end;
+$$;
+
+revoke all on function public.reorder_product_images(uuid, uuid[]) from public;
+grant execute on function public.reorder_product_images(uuid, uuid[]) to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('product-images','product-images',true,8388608,array['image/jpeg','image/png','image/webp'])

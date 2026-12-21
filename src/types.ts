@@ -21,7 +21,6 @@ export interface Product {
   name: string
   slug: string
   description: string
-  price: number
   category_id: string
   availability_status: Availability
   is_featured: boolean
@@ -35,6 +34,7 @@ export interface Product {
 export interface SiteSettings {
   business_name: string
   business_address: string
+  business_description: string
   whatsapp_number: string
   instagram_url: string
   logo_url?: string | null

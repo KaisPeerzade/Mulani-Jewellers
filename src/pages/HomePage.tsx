@@ -1,13 +1,14 @@
-import { ArrowRight, Gem, MapPin, MessageCircle, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Gem, MapPin, ShieldCheck, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PageMeta } from '../components/PageMeta'
 import { ProductCard } from '../components/ProductCard'
+import { WhatsAppButton } from '../components/WhatsAppButton'
+import { useSettings } from '../context/settings'
 import { useCatalogue } from '../hooks/useCatalogue'
-import { whatsappUrl } from '../lib/utils'
 
 export function HomePage() {
   const { products, categories, loading } = useCatalogue()
-  const whatsapp = whatsappUrl(import.meta.env.VITE_WHATSAPP_NUMBER)
+  const { settings } = useSettings()
   const featured = products.filter(p => p.is_featured).slice(0, 4)
   return (
     <>
@@ -18,9 +19,9 @@ export function HomePage() {
             <p className="eyebrow">Kondhwa Khurd · Pune</p>
             <h1>Jewellery that<br/><em>feels special.</em></h1>
             <p>Discover elegant 1-gram gold-coated designs, thoughtfully selected for everyday celebrations and memorable occasions.</p>
-            <div className="actions"><Link className="button" to="/catalogue">Explore collection <ArrowRight size={18}/></Link>{whatsapp && <a className="button outline" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={18}/> Ask on WhatsApp</a>}</div>
+            <div className="actions"><Link className="button" to="/catalogue">Explore collection <ArrowRight size={18}/></Link><WhatsAppButton className="button outline"/></div>
           </div>
-          <div className="hero-art"><div className="hero-ring">MJ</div><p>1-Gram Gold-Coated Jewellery</p></div>
+          <div className="hero-art"><img className="hero-logo" src={settings.logo_url || '/mulani-logo.png'} alt="Mulani Jewellers logo"/><p>1-Gram Gold-Coated Jewellery</p></div>
         </div>
       </section>
       <section className="section"><div className="container">
@@ -34,10 +35,10 @@ export function HomePage() {
       <section className="section"><div className="container values-grid">
         <div><p className="eyebrow">The Mulani experience</p><h2>Made for beautiful moments.</h2><p>Our catalogue brings the in-store jewellery experience closer to you, with clear details and direct assistance when you need it.</p></div>
         <div className="value"><Gem/><h3>Thoughtful designs</h3><p>Elegant 1-gram gold-coated jewellery for everyday and occasion wear.</p></div>
-        <div className="value"><ShieldCheck/><h3>Clear information</h3><p>Browse prices and availability before contacting the shop.</p></div>
+        <div className="value"><ShieldCheck/><h3>Clear information</h3><p>Browse designs and availability before contacting the shop.</p></div>
         <div className="value"><Sparkles/><h3>Personal assistance</h3><p>Enquire directly on WhatsApp for details about a specific design.</p></div>
       </div></section>
-      <section className="section contact-banner"><div className="container"><MapPin/><div><p className="eyebrow">Visit our store</p><h2>Kondhwa Khurd, Pune</h2><p>Explore the collection online and contact us for more information.</p></div>{whatsapp ? <a className="button" href={whatsapp} target="_blank" rel="noreferrer">Chat with us <MessageCircle size={18}/></a> : <span className="muted">WhatsApp number not configured</span>}</div></section>
+      <section className="section contact-banner"><div className="container"><MapPin/><div><p className="eyebrow">Visit our store</p><h2>Kondhwa Khurd, Pune</h2><p>Explore the collection online and contact us for more information.</p></div><WhatsAppButton className="button"/></div></section>
     </>
   )
 }

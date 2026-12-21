@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mulani-jewellers.vercel.app/sitemap.xml
